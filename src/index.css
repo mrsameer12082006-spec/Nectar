@@ -440,6 +440,95 @@
   outline-offset: 2px;
 }
 
+/* ==========================================================================
+   PIGGY BANK & MINT COIN DEPOSIT ANIMATIONS
+   ========================================================================== */
+
+@keyframes piggy-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes piggy-bounce {
+  0% {
+    transform: scale(1, 1) translateY(0);
+  }
+  20% {
+    transform: scale(1.12, 0.86) translateY(8px);
+  }
+  45% {
+    transform: scale(0.94, 1.08) translateY(-10px);
+  }
+  70% {
+    transform: scale(1.04, 0.96) translateY(3px);
+  }
+  100% {
+    transform: scale(1, 1) translateY(0);
+  }
+}
+
+@keyframes coin-deposit-flight {
+  0% {
+    transform: translate3d(-50%, -50%, 0) scale(1.35) rotateY(0deg);
+    opacity: 1;
+  }
+  45% {
+    transform: translate3d(calc(-50% + var(--dx) * 0.48), calc(-50% + var(--dy) * 0.45 - 85px), 0) scale(1.05) rotateY(360deg);
+    opacity: 1;
+  }
+  80% {
+    transform: translate3d(calc(-50% + var(--dx)), calc(-50% + var(--dy) - 18px), 0) scale(0.56) rotateY(720deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(calc(-50% + var(--dx)), calc(-50% + var(--dy) + 16px), 0) scale(0.32) rotateY(900deg);
+    opacity: 0;
+  }
+}
+
+@keyframes sparkle-burst {
+  0% {
+    transform: translate(-50%, -50%) scale(0.2);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(-50% + var(--bx)), calc(-50% + var(--by))) scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes coin-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(8px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(5px); }
+}
+
+.animate-piggy-float {
+  animation: piggy-float 4s ease-in-out infinite;
+}
+
+.animate-piggy-bounce {
+  animation: piggy-bounce 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-coin-flight {
+  animation: coin-deposit-flight 0.9s cubic-bezier(0.32, 0.08, 0.24, 1) forwards;
+}
+
+.animate-sparkle-burst {
+  animation: sparkle-burst 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-coin-shake {
+  animation: coin-shake 0.42s ease-in-out;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero-fade-in,
   .reveal-on-scroll,
@@ -453,7 +542,11 @@
   .btn-shine::after,
   .animate-element,
   .animate-slide-right,
-  .animate-testimonial {
+  .animate-testimonial,
+  .animate-piggy-float,
+  .animate-piggy-bounce,
+  .animate-coin-flight,
+  .animate-sparkle-burst {
     animation: none !important;
     transition: none !important;
     opacity: 1 !important;
