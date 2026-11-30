@@ -10,10 +10,12 @@ import {
   ArrowRight,
   Check,
   Sparkles,
-  Coins
+  Coins,
+  Loader2
 } from 'lucide-react';
 import { loginSuccess } from '../redux/slices/authSlice';
-import { updateBudget } from '../redux/slices/expenseSlice';
+import { updateBudget, syncFromBackend } from '../redux/slices/expenseSlice';
+import { apiService } from '../services/apiService';
 
 const BURST_PARTICLES = [
   { bx: '-58px', by: '-52px', color: 'bg-amber-300', size: 'w-2.5 h-2.5' },
@@ -38,6 +40,7 @@ export default function Signup() {
   const [agreeTerms, setAgreeTerms] = useState(true);
   const [error, setError] = useState('');
   const [shakeCoin, setShakeCoin] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Piggy bank coin-drop animation state: 'idle' | 'flying' | 'landed'
   const [depositPhase, setDepositPhase] = useState('idle');
@@ -103,9 +106,9 @@ export default function Signup() {
     setTimeout(() => setShakeCoin(false), 450);
   };
 
-  const handleSignup = (e) => {
+  const handleSignup = async (e) => {
     e.preventDefault();
-    if (depositPhase !== 'idle') return;
+    if (depositPhase !== 'idle' || isSubmitting) return;
 
     if (!name.trim()) {
       triggerError('Please provide your name.');
@@ -125,12 +128,21 @@ export default function Signup() {
     }
 
     setError('');
+    setIsSubmitting(true);
 
-    const newUser = {
-      id: `usr_${Date.now()}`,
-      name: name.trim(),
-      email: email.trim()
-    };
+    let registeredUser;
+    try {
+      const res = await apiService.register({
+        name: name.trim(),
+        email: email.trim(),
+        password
+      });
+      registeredUser = res.user;
+    } catch (err) {
+      setIsSubmitting(false);
+      triggerError(err.message || 'Registration failed. Please try again.');
+      return;
+    }
 
     const numIncome = parseFloat(income);
 
@@ -160,13 +172,15 @@ export default function Signup() {
 
     // Complete login & enter dashboard
     setTimeout(() => {
+      dispatch(loginSuccess(registeredUser));
       if (!isNaN(numIncome) && numIncome > 0) {
         dispatch(updateBudget({
           monthlyIncome: numIncome,
           monthlyLimit: numIncome * 0.8
         }));
+      } else {
+        dispatch(syncFromBackend());
       }
-      dispatch(loginSuccess(newUser));
       navigate('/dashboard');
     }, 1750);
   };
@@ -604,11 +618,21 @@ export default function Signup() {
                 {/* Primary Submit - Sized to fit cleanly inside bottom coin arc */}
                 <button
                   type="submit"
-                  className="w-full max-w-[248px] btn-nectar btn-nectar-primary btn-shine py-2.5 px-5 text-xs sm:text-sm mt-0.5 shadow-md"
+                  disabled={isSubmitting || depositPhase !== 'idle'}
+                  className="w-full max-w-[248px] btn-nectar btn-nectar-primary btn-shine py-2.5 px-5 text-xs sm:text-sm mt-0.5 shadow-md disabled:opacity-75"
                 >
-                  <Coins className="w-4 h-4 text-amber-300 flex-shrink-0" />
-                  <span>Complete Registration</span>
-                  <ArrowRight className="w-4 h-4 flex-shrink-0" />
+                  {isSubmitting && depositPhase === 'idle' ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin text-amber-300 flex-shrink-0" />
+                      <span>Minting Coin...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Coins className="w-4 h-4 text-amber-300 flex-shrink-0" />
+                      <span>Complete Registration</span>
+                      <ArrowRight className="w-4 h-4 flex-shrink-0" />
+                    </>
+                  )}
                 </button>
               </form>
 

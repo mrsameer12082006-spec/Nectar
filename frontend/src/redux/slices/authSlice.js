@@ -1,5 +1,6 @@
 import { createSlice } from '@reduxjs/toolkit';
 import { localStorageService } from '../../services/localStorageService';
+import { apiService } from '../../services/apiService';
 
 const initialState = {
   user: localStorageService.getAuthUser(),
@@ -27,6 +28,7 @@ const authSlice = createSlice({
       state.isAuthenticated = false;
       state.error = null;
       localStorageService.setAuthUser(null);
+      apiService.logout();
     },
     clearError: (state) => {
       state.error = null;

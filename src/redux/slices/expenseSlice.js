@@ -1,9 +1,32 @@
-import { createSlice } from '@reduxjs/toolkit';
-import { localStorageService, INITIAL_EXPENSES } from '../../services/localStorageService';
+import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
+import { localStorageService, INITIAL_EXPENSES, DEFAULT_BUDGET } from '../../services/localStorageService';
+import { apiService } from '../../services/apiService';
+
+/**
+ * Fetch authenticated user's expenses and budget from the Express backend.
+ */
+export const syncFromBackend = createAsyncThunk(
+  'expenses/syncFromBackend',
+  async (_, { rejectWithValue }) => {
+    if (!apiService.getToken()) {
+      return null;
+    }
+    try {
+      const [expenses, budget] = await Promise.all([
+        apiService.getExpenses(),
+        apiService.getBudget()
+      ]);
+      return { expenses, budget };
+    } catch (err) {
+      return rejectWithValue(err.message);
+    }
+  }
+);
 
 const initialState = {
   items: localStorageService.getExpenses(),
   budget: localStorageService.getBudget(),
+  syncing: false,
   filters: {
     search: '',
     category: 'All',
@@ -72,6 +95,46 @@ const expenseSlice = createSlice({
       localStorageService.saveExpenses([]);
       state.pagination.page = 1;
     }
+  },
+  extraReducers: (builder) => {
+    builder
+      .addCase(syncFromBackend.pending, (state) => {
+        state.syncing = true;
+      })
+      .addCase(syncFromBackend.fulfilled, (state, action) => {
+        state.syncing = false;
+        if (!action.payload) return;
+
+        const { expenses, budget } = action.payload;
+        if (Array.isArray(expenses)) {
+          state.items = expenses;
+          localStorageService.saveExpenses(state.items);
+        }
+        if (budget) {
+          state.budget = {
+            ...DEFAULT_BUDGET,
+            ...budget,
+            categoryLimits: {
+              ...DEFAULT_BUDGET.categoryLimits,
+              ...(budget.categoryLimits || {})
+            }
+          };
+          localStorageService.saveBudget(state.budget);
+        }
+      })
+      .addCase(syncFromBackend.rejected, (state) => {
+        state.syncing = false;
+      })
+      .addMatcher(
+        (action) => action.type === 'auth/logout',
+        (state) => {
+          state.items = [];
+          state.budget = DEFAULT_BUDGET;
+          state.pagination.page = 1;
+          localStorageService.saveExpenses([]);
+          localStorageService.saveBudget(DEFAULT_BUDGET);
+        }
+      );
   }
 });
 

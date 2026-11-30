@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useDispatch } from 'react-redux';
 import { Link, useNavigate } from 'react-router-dom';
-import { Leaf, Lock, Mail, ArrowRight, Sparkles, ArrowLeft } from 'lucide-react';
+import { Leaf, Lock, Mail, ArrowRight, ArrowLeft, Loader2 } from 'lucide-react';
 import { loginSuccess } from '../redux/slices/authSlice';
+import { syncFromBackend } from '../redux/slices/expenseSlice';
+import { apiService } from '../services/apiService';
 
 export default function Login() {
   const dispatch = useDispatch();
@@ -10,6 +12,8 @@ export default function Login() {
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
   // Cursor-following ambient green aura state
   const [glowPos, setGlowPos] = useState({ x: -400, y: -400 });
@@ -50,16 +54,28 @@ export default function Login() {
     };
   }, [hasMoved]);
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
-    if (!email || !password) return;
-    const user = {
-      id: `usr_${Date.now()}`,
-      name: email.split('@')[0].replace('.', ' ') || 'User',
-      email: email
-    };
-    dispatch(loginSuccess(user));
-    navigate('/dashboard');
+    if (!email.trim() || !password) {
+      setError('Please enter both email and password.');
+      return;
+    }
+
+    setError('');
+    setLoading(true);
+    try {
+      const res = await apiService.login({
+        email: email.trim(),
+        password
+      });
+      dispatch(loginSuccess(res.user));
+      dispatch(syncFromBackend());
+      navigate('/dashboard');
+    } catch (err) {
+      setError(err.message || 'Sign in failed. Please check your credentials.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -99,7 +115,7 @@ export default function Login() {
         </Link>
 
         {/* Brand Header */}
-        <div className="text-center mb-8">
+        <div className="text-center mb-6">
           <div className="w-12 h-12 rounded-full bg-gradient-to-br from-nectar-emerald to-nectar-forest flex items-center justify-center text-white mx-auto mb-3 shadow-md">
             <Leaf className="w-6 h-6 text-nectar-mint" />
           </div>
@@ -110,6 +126,12 @@ export default function Login() {
             Access your Smart Expense & Insights Dashboard
           </p>
         </div>
+
+        {error && (
+          <div className="mb-4 p-3 rounded-xl bg-red-50 dark:bg-red-950/30 text-red-600 dark:text-red-400 text-xs font-semibold">
+            {error}
+          </div>
+        )}
 
         <form onSubmit={handleLogin} className="space-y-4">
           <div>
@@ -148,10 +170,20 @@ export default function Login() {
 
           <button
             type="submit"
-            className="w-full btn-nectar btn-nectar-primary btn-shine py-3 mt-2"
+            disabled={loading}
+            className="w-full btn-nectar btn-nectar-primary btn-shine py-3 mt-2 disabled:opacity-70"
           >
-            <span>Sign In</span>
-            <ArrowRight className="w-4 h-4" />
+            {loading ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                <span>Signing In...</span>
+              </>
+            ) : (
+              <>
+                <span>Sign In</span>
+                <ArrowRight className="w-4 h-4" />
+              </>
+            )}
           </button>
         </form>
 

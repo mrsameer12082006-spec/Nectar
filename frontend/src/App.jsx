@@ -1,10 +1,12 @@
-import React, { useState, Suspense, lazy } from 'react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { Routes, Route, Navigate, Outlet, useLocation } from 'react-router-dom';
-import { useSelector } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
 import { Menu } from 'lucide-react';
 import Sidebar from './components/Sidebar';
 import Navbar from './components/Navbar';
 import ExpenseModal from './components/ExpenseModal';
+import { syncFromBackend } from './redux/slices/expenseSlice';
+import { apiService } from './services/apiService';
 
 // Lazy-loaded routes for performance
 const Home = lazy(() => import('./pages/Home'));
@@ -26,9 +28,16 @@ function LoadingFallback() {
 
 // Protected App Layout Wrapper
 function ProtectedLayout() {
+  const dispatch = useDispatch();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [addModalOpen, setAddModalOpen] = useState(false);
   const { pathname } = useLocation();
+
+  useEffect(() => {
+    if (apiService.getToken()) {
+      dispatch(syncFromBackend());
+    }
+  }, [dispatch]);
 
   // The sticky Welcome / Add Expense top bar is only shown on the Dashboard page
   const showTopBar = pathname.startsWith('/dashboard');

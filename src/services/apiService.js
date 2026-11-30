@@ -1,12 +1,31 @@
 /**
  * Nectar Smart Finance - Express Backend API Service Client
- * Connects frontend React components to the Node/Express backend at http://localhost:5000/api
+ * Automatically connects to Render in production or localhost:5000 in local development.
  */
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+const PRODUCTION_API_URL = 'https://nectar-ajsg.onrender.com/api';
+const LOCAL_API_URL = 'http://localhost:5000/api';
+
+function resolveApiBaseUrl() {
+  const configured = import.meta.env.VITE_API_URL?.trim();
+  if (configured) {
+    const cleaned = configured.replace(/\/+$/, '');
+    return cleaned.endsWith('/api') ? cleaned : `${cleaned}/api`;
+  }
+
+  if (typeof window !== 'undefined') {
+    const host = window.location.hostname;
+    if (host !== 'localhost' && host !== '127.0.0.1') {
+      return PRODUCTION_API_URL;
+    }
+  }
+
+  return LOCAL_API_URL;
+}
+
+const API_BASE_URL = resolveApiBaseUrl();
 const TOKEN_KEY = 'nectar_auth_token';
 
-// Helper to get authorization headers
 const getAuthHeaders = () => {
   const token = localStorage.getItem(TOKEN_KEY);
   const headers = { 'Content-Type': 'application/json' };
@@ -16,7 +35,6 @@ const getAuthHeaders = () => {
   return headers;
 };
 
-// Generic request helper with error handling
 async function request(endpoint, options = {}) {
   const url = `${API_BASE_URL}${endpoint}`;
   const headers = {
@@ -26,18 +44,28 @@ async function request(endpoint, options = {}) {
 
   try {
     const res = await fetch(url, { ...options, headers });
-    const data = await res.json();
+    let data = {};
+    try {
+      data = await res.json();
+    } catch {
+      data = {};
+    }
     if (!res.ok) {
-      throw new Error(data.error || `HTTP error ${res.status}`);
+      throw new Error(data.error || `Request failed (${res.status})`);
     }
     return data;
   } catch (err) {
+    if (err.name === 'TypeError') {
+      throw new Error('Cannot reach backend server. If on Render free tier, it may be waking up—please try again in a few seconds.');
+    }
     console.warn(`[API Client] Error on ${options.method || 'GET'} ${endpoint}:`, err.message);
     throw err;
   }
 }
 
 export const apiService = {
+  baseUrl: API_BASE_URL,
+
   // ==========================================
   // 1. HEALTH & CONNECTIVITY
   // ==========================================
@@ -113,6 +141,13 @@ export const apiService = {
 
   async deleteExpense(id) {
     const res = await request(`/expenses/${id}`, {
+      method: 'DELETE'
+    });
+    return res.success;
+  },
+
+  async clearExpenses() {
+    const res = await request('/expenses', {
       method: 'DELETE'
     });
     return res.success;

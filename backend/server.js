@@ -297,7 +297,7 @@ app.get('/api/expenses', requireAuth, (req, res) => {
 
 // POST /api/expenses (Protected)
 app.post('/api/expenses', requireAuth, (req, res) => {
-  const { title, amount, category, type, paymentMethod, date, notes, isRecurring } = req.body;
+  const { id, title, amount, category, type, paymentMethod, date, notes, isRecurring } = req.body;
 
   if (!title || !amount || !category) {
     return res.status(400).json({
@@ -315,7 +315,7 @@ app.post('/api/expenses', requireAuth, (req, res) => {
   }
 
   const newExpense = {
-    id: `exp_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
+    id: id || `exp_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
     userId: req.user.id,
     title: title.trim(),
     amount: numAmount,
@@ -375,6 +375,14 @@ app.delete('/api/expenses/:id', requireAuth, (req, res) => {
 
   writeStore(store);
   res.json({ success: true, message: 'Expense deleted successfully.' });
+});
+
+// DELETE /api/expenses (Protected - Clear all user expenses)
+app.delete('/api/expenses', requireAuth, (req, res) => {
+  const store = readStore();
+  store.expenses = store.expenses.filter(e => e.userId !== req.user.id);
+  writeStore(store);
+  res.json({ success: true, message: 'All expenses cleared.' });
 });
 
 // =====================================================================
