@@ -17,7 +17,7 @@ import {
   setSort, 
   setPage, 
   deleteExpense, 
-  resetToDemoData 
+  clearAllExpenses 
 } from '../redux/slices/expenseSlice';
 import { useDebounce } from '../hooks/useDebounce';
 import { formatCurrency, formatDate } from '../utils/formatters';
@@ -133,12 +133,12 @@ export default function Expenses() {
 
           <button
             onClick={() => {
-              if (window.confirm('Reset transactions to the Nectar initial demo data?')) {
-                dispatch(resetToDemoData());
+              if (window.confirm('Clear all recorded expenses?')) {
+                dispatch(clearAllExpenses());
               }
             }}
-            className="p-2.5 rounded-full border border-gray-200 dark:border-nectar-darkBorder bg-white dark:bg-nectar-darkCard text-gray-600 dark:text-gray-400 hover:text-nectar-forest dark:hover:text-nectar-mint"
-            title="Reset Demo Data"
+            className="p-2.5 rounded-full border border-gray-200 dark:border-nectar-darkBorder bg-white dark:bg-nectar-darkCard text-gray-600 dark:text-gray-400 hover:text-red-600 dark:hover:text-red-400"
+            title="Clear All Expenses"
           >
             <RotateCcw className="w-4 h-4" />
           </button>

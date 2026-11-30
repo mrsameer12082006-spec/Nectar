@@ -106,13 +106,6 @@ export default function Signup() {
     navigate('/dashboard');
   };
 
-  const handleQuickDemo = () => {
-    setName('Jordan Bell');
-    setEmail('jordan@nectar.com');
-    setPassword('secret123');
-    setIncome('6200');
-  };
-
   return (
     <div className="min-h-screen bg-nectar-canvas dark:bg-nectar-darkBg flex items-center justify-center p-4 sm:p-6 lg:p-10 transition-colors relative overflow-hidden">
       {/* Floating Interactive Cursor-Tracking Green Aura ("where ever cursor goes outside the form") */}
@@ -255,7 +248,7 @@ export default function Signup() {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="jordan@nectar.com"
+                  placeholder="name@example.com"
                   className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 dark:border-nectar-darkBorder bg-gray-50 dark:bg-nectar-darkBg text-sm focus:outline-none focus:ring-2 focus:ring-nectar-emerald"
                   required
                 />
@@ -323,16 +316,6 @@ export default function Signup() {
             >
               <span>Complete Registration</span>
               <ArrowRight className="w-4 h-4" />
-            </button>
-
-            {/* Quick Demo Pre-fill */}
-            <button
-              type="button"
-              onClick={handleQuickDemo}
-              className="w-full flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-nectar-wasabi dark:bg-nectar-forest/20 text-nectar-forest dark:text-nectar-mint text-xs font-semibold hover:bg-emerald-100 dark:hover:bg-nectar-forest/30 transition-colors"
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Fill Quick Demo Details</span>
             </button>
           </form>
 

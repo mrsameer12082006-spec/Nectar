@@ -52,19 +52,15 @@ export default function Login() {
 
   const handleLogin = (e) => {
     e.preventDefault();
+    if (!email || !password) return;
     const user = {
       id: `usr_${Date.now()}`,
-      name: email.split('@')[0].replace('.', ' ') || 'Alex Morgan',
-      email: email || 'alex@nectar.com',
+      name: email.split('@')[0].replace('.', ' ') || 'User',
+      email: email,
       avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80'
     };
     dispatch(loginSuccess(user));
     navigate('/dashboard');
-  };
-
-  const handleFillDemo = () => {
-    setEmail('alex@nectar.com');
-    setPassword('mindful123');
   };
 
   return (
@@ -127,7 +123,7 @@ export default function Login() {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="alex@nectar.com"
+                placeholder="name@example.com"
                 className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 dark:border-nectar-darkBorder bg-gray-50 dark:bg-nectar-darkBg text-sm focus:outline-none focus:ring-2 focus:ring-nectar-emerald"
                 required
               />
@@ -157,15 +153,6 @@ export default function Login() {
           >
             <span>Sign In</span>
             <ArrowRight className="w-4 h-4" />
-          </button>
-
-          <button
-            type="button"
-            onClick={handleFillDemo}
-            className="w-full flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-nectar-wasabi dark:bg-nectar-forest/20 text-nectar-forest dark:text-nectar-mint text-xs font-semibold hover:bg-emerald-100 dark:hover:bg-nectar-forest/30 transition-colors"
-          >
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Use Demo Credentials</span>
           </button>
         </form>
 

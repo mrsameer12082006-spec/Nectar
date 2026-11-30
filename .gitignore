@@ -57,3 +57,11 @@ Thumbs.db
 *.tsbuildinfo
 .turbo/
 .cache/
+
+
+/backend.md
+
+/database.md
+
+/FRONTEND.md
+

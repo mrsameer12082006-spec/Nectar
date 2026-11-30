@@ -61,23 +61,62 @@ A modern, open-source personal finance tracking architecture that turns paycheck
 
 ```
 nectar/
-├── components.json          # shadcn/ui configuration
-├── tsconfig.json            # TypeScript path resolution (@/*)
-├── tailwind.config.js       # Design tokens & semantic HSL variables
-├── vite.config.js           # Vite config with path aliases
-├── LICENSE                  # Open-source MIT License
-├── README.md
-└── src/
-    ├── App.jsx              # App layout, lazy routes & theme wrapper
-    ├── index.css            # Glassmorphism, keyframes & animations
-    ├── main.jsx             # React DOM root & Redux Provider
-    ├── components/
-    │   ├── ui/              # Reusable shadcn/ui primitives (sign-in, etc.)
-    │   ├── CategoryPieChart.jsx
-    │   ├── DailyTrendChart.jsx
-    │   ├── ExpenseModal.jsx
-    │   ├── InsightCard.jsx
-    │   ├── Navbar.jsx
+├── backend/                 # 🟢 Node.js & Express REST Backend (Port 5000)
+│   ├── data/store.json      # Persistent local database (zero demo data)
+│   ├── .env                 # Server port, JWT secrets & configuration
+│   ├── package.json         # Backend dependencies
+│   └── server.js            # All-in-one clean server implementation
+│
+├── frontend/                # ⚛️ React 18 + Vite + Tailwind + Redux (Port 3000)
+│   ├── src/                 # UI components, pages, Redux slices, services
+│   ├── public/              # Icons & static assets
+│   ├── index.html           # HTML entry point
+│   ├── package.json         # Frontend dependencies
+│   ├── tailwind.config.js   # Custom Nectar design tokens
+│   └── vite.config.js       # Vite build & alias configuration
+│
+├── run-backend.bat          # ⚡ 1-Click Windows Launcher for Backend
+├── run-frontend.bat         # ⚡ 1-Click Windows Launcher for Frontend
+├── backend.md               # Backend architecture & Viva Q&A Guide
+├── database.md              # Supabase PostgreSQL architecture & Viva Guide
+└── package.json             # Root runner scripts
+```
+
+---
+
+## 🛠️ Quick Start
+
+### ⚡ Option 1: 1-Click Launchers (Windows)
+Simply double-click the batch files in the root folder:
+1. Double-click **`run-backend.bat`** &rarr; starts Express API on `http://localhost:5000`
+2. Double-click **`run-frontend.bat`** &rarr; starts React UI on `http://localhost:3000`
+
+---
+
+### 💻 Option 2: Run via Terminal
+
+#### Terminal 1: Backend
+```bash
+cd backend
+npm start
+```
+
+#### Terminal 2: Frontend
+```bash
+cd frontend
+npm run dev
+```
+
+---
+
+### 🚀 Option 3: Run from Root Folder
+```bash
+# Run backend
+npm run backend
+
+# Run frontend
+npm run frontend
+```
     │   ├── Pagination.jsx
     │   └── Sidebar.jsx
     ├── hooks/

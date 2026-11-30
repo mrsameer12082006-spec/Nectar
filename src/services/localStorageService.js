@@ -11,128 +11,8 @@ const STORAGE_KEYS = {
   THEME: 'nectar_theme'
 };
 
-export const INITIAL_EXPENSES = [
-  {
-    id: 'tx-1',
-    title: 'Nature\'s Basket Supermarket',
-    amount: 3850.00,
-    category: 'Groceries',
-    type: 'needs',
-    paymentMethod: 'UPI / GPay',
-    date: '2026-11-12',
-    notes: 'Organic pantry staples & fresh produce'
-  },
-  {
-    id: 'tx-2',
-    title: 'Blue Tokai Coffee',
-    amount: 280.00,
-    category: 'Dining',
-    type: 'wants',
-    paymentMethod: 'UPI',
-    date: '2026-11-13',
-    notes: 'Morning oat cortado'
-  },
-  {
-    id: 'tx-3',
-    title: 'Cult.fit Gym & Wellness',
-    amount: 2500.00,
-    category: 'Wellness',
-    type: 'wants',
-    paymentMethod: 'Auto-Debit',
-    date: '2026-11-01',
-    notes: 'Monthly fitness pass'
-  },
-  {
-    id: 'tx-4',
-    title: 'Apartment Monthly Rent',
-    amount: 28000.00,
-    category: 'Housing',
-    type: 'needs',
-    paymentMethod: 'Net Banking',
-    date: '2026-11-01',
-    notes: 'November rent transfer'
-  },
-  {
-    id: 'tx-5',
-    title: 'Metro & Uber Commutes',
-    amount: 650.00,
-    category: 'Transport',
-    type: 'needs',
-    paymentMethod: 'UPI / GPay',
-    date: '2026-11-08',
-    notes: 'Weekly transit recharge'
-  },
-  {
-    id: 'tx-6',
-    title: 'Dinner at Social Bistro',
-    amount: 2400.00,
-    category: 'Dining',
-    type: 'wants',
-    paymentMethod: 'Credit Card',
-    date: '2026-11-09',
-    notes: 'Celebration dinner with team'
-  },
-  {
-    id: 'tx-7',
-    title: 'Netflix & Spotify Premium',
-    amount: 649.00,
-    category: 'Subscriptions',
-    type: 'wants',
-    paymentMethod: 'Credit Card',
-    date: '2026-11-05',
-    notes: 'Streaming entertainment'
-  },
-  {
-    id: 'tx-8',
-    title: 'Electricity & Gas Utility',
-    amount: 2250.00,
-    category: 'Utilities',
-    type: 'needs',
-    paymentMethod: 'Auto-Debit',
-    date: '2026-11-04',
-    notes: 'Monthly power & gas bill'
-  },
-  {
-    id: 'tx-9',
-    title: 'Apple iCloud & Care',
-    amount: 219.00,
-    category: 'Subscriptions',
-    type: 'needs',
-    paymentMethod: 'Apple Pay',
-    date: '2026-11-03',
-    notes: 'Cloud backup storage'
-  },
-  {
-    id: 'tx-10',
-    title: 'Zara / Uniqlo Autumn Apparel',
-    amount: 3490.00,
-    category: 'Shopping',
-    type: 'wants',
-    paymentMethod: 'Credit Card',
-    date: '2026-11-07',
-    notes: 'Workwear wardrobe'
-  },
-  {
-    id: 'tx-11',
-    title: 'Blinkit Quick Groceries',
-    amount: 1450.00,
-    category: 'Groceries',
-    type: 'needs',
-    paymentMethod: 'UPI / GPay',
-    date: '2026-11-06',
-    notes: 'Produce and weekly snacks'
-  },
-  {
-    id: 'tx-12',
-    title: 'High-Yield Mutual Fund / SIP',
-    amount: 10000.00,
-    category: 'Savings',
-    type: 'savings',
-    paymentMethod: 'Auto-Debit',
-    date: '2026-11-01',
-    notes: 'Automated wealth compound deposit'
-  }
-];
+// Empty initial expenses - all demo dummy data removed for clean production state
+export const INITIAL_EXPENSES = [];
 
 export const DEFAULT_BUDGET = {
   monthlyLimit: 60000,
@@ -189,12 +69,22 @@ export const localStorageService = {
   getExpenses() {
     try {
       const data = localStorage.getItem(STORAGE_KEYS.EXPENSES);
-      if (data) return JSON.parse(data);
+      if (data) {
+        const parsed = JSON.parse(data);
+        // Clean out legacy demo items if present
+        const cleaned = Array.isArray(parsed) 
+          ? parsed.filter(item => !['tx-1', 'tx-2', 'tx-3', 'tx-4', 'tx-5', 'tx-6', 'tx-7', 'tx-8', 'tx-9', 'tx-10', 'tx-11', 'tx-12'].includes(item.id))
+          : [];
+        if (cleaned.length !== parsed.length) {
+          this.saveExpenses(cleaned);
+        }
+        return cleaned;
+      }
     } catch (e) {
       console.error(e);
     }
-    this.saveExpenses(INITIAL_EXPENSES);
-    return INITIAL_EXPENSES;
+    this.saveExpenses([]);
+    return [];
   },
 
   saveExpenses(expenses) {
