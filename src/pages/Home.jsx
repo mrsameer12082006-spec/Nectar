@@ -11,10 +11,14 @@ import {
   Zap, 
   Lock, 
   Sun, 
-  Moon
+  Moon,
+  LayoutDashboard,
+  LogOut,
+  User,
+  Receipt
 } from 'lucide-react';
 import { toggleTheme } from '../redux/slices/themeSlice';
-import { loginSuccess } from '../redux/slices/authSlice';
+import { logout } from '../redux/slices/authSlice';
 import { formatCurrency } from '../utils/formatters';
 import { smoothScrollTo } from '../utils/smoothScroll';
 import { useNavIndicator } from '../hooks/useNavIndicator';
@@ -32,6 +36,7 @@ export default function Home() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { mode } = useSelector((state) => state.theme);
+  const { user, isAuthenticated } = useSelector((state) => state.auth);
 
   // Simulator State in Hero/Landing
   const [income, setIncome] = useState(80000);
@@ -113,18 +118,6 @@ export default function Home() {
     lockSpy(targetId, 850);
     moveTo(targetId);
     smoothScrollTo(targetId);
-  };
-
-  // Log in as the demo user and open the dashboard directly (no login form)
-  const handleDemoDashboard = (e) => {
-    e.preventDefault();
-    dispatch(loginSuccess({
-      id: 'usr_demo',
-      name: 'Alex Morgan',
-      email: 'alex@nectar.com',
-      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80'
-    }));
-    navigate('/dashboard');
   };
 
   const flowTabs = [
@@ -228,9 +221,6 @@ export default function Home() {
             <span className="font-bold text-nectar-forest dark:text-nectar-mint tracking-tight text-base">
               Nectar
             </span>
-            <span className="hidden sm:inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase bg-nectar-mint/80 text-nectar-forest dark:bg-nectar-emerald/20 dark:text-nectar-mint border border-nectar-forest/10 dark:border-nectar-mint/20">
-              Smart Finance
-            </span>
           </Link>
 
           {/* Nav Links with sliding indicator pill */}
@@ -295,19 +285,53 @@ export default function Home() {
               {mode === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-nectar-forest" />}
             </button>
 
-            <Link
-              to="/login"
-              className="inline-flex px-3 sm:px-4 py-2 text-xs font-semibold text-gray-700 dark:text-gray-300 hover:text-nectar-forest dark:hover:text-nectar-mint transition-colors"
-            >
-              Log in
-            </Link>
-            <Link
-              to="/signup"
-              className="btn-nectar btn-nectar-primary btn-shine text-xs py-2 px-4 shadow-sm"
-            >
-              <span>Sign Up</span>
-              <ArrowRight className="w-3 h-3" />
-            </Link>
+            {isAuthenticated ? (
+              <div className="flex items-center gap-2">
+                <Link
+                  to="/dashboard"
+                  className="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-nectar-wasabi/60 dark:bg-nectar-forest/30 border border-nectar-forest/15 dark:border-nectar-darkBorder text-xs font-semibold text-nectar-forest dark:text-nectar-mint hover:bg-nectar-wasabi transition-colors"
+                >
+                  <span className="w-5 h-5 rounded-full bg-gradient-to-br from-nectar-emerald to-nectar-forest text-white flex items-center justify-center text-[10px] font-bold">
+                    {user?.name ? user.name[0].toUpperCase() : <User className="w-3 h-3 text-nectar-mint" />}
+                  </span>
+                  <span className="truncate max-w-[100px]">{user?.name?.split(' ')[0] || 'Member'}</span>
+                </Link>
+
+                <Link
+                  to="/dashboard"
+                  className="btn-nectar btn-nectar-primary btn-shine text-xs py-2 px-3.5 shadow-sm inline-flex items-center gap-1.5"
+                >
+                  <LayoutDashboard className="w-3.5 h-3.5" />
+                  <span>Dashboard</span>
+                  <ArrowRight className="w-3 h-3" />
+                </Link>
+
+                <button
+                  onClick={() => dispatch(logout())}
+                  className="p-2 rounded-full text-gray-500 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/20 transition-colors"
+                  title="Sign out"
+                  aria-label="Sign out"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            ) : (
+              <>
+                <Link
+                  to="/login"
+                  className="inline-flex px-3 sm:px-4 py-2 text-xs font-semibold text-gray-700 dark:text-gray-300 hover:text-nectar-forest dark:hover:text-nectar-mint transition-colors"
+                >
+                  Log in
+                </Link>
+                <Link
+                  to="/signup"
+                  className="btn-nectar btn-nectar-primary btn-shine text-xs py-2 px-4 shadow-sm"
+                >
+                  <span>Sign Up</span>
+                  <ArrowRight className="w-3 h-3" />
+                </Link>
+              </>
+            )}
           </div>
         </header>
       </div>
@@ -336,21 +360,43 @@ export default function Home() {
           </p>
 
           <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-4 hero-fade-in hero-fade-in--cta">
-            <Link
-              to="/signup"
-              className="btn-nectar btn-nectar-primary btn-shine text-base py-3.5 px-8 shadow-nectar hover:shadow-nectar-float w-full sm:w-auto"
-            >
-              <span>Get Started Free</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
+            {isAuthenticated ? (
+              <>
+                <Link
+                  to="/dashboard"
+                  className="btn-nectar btn-nectar-primary btn-shine text-base py-3.5 px-8 shadow-nectar hover:shadow-nectar-float w-full sm:w-auto inline-flex items-center justify-center gap-2"
+                >
+                  <LayoutDashboard className="w-5 h-5" />
+                  <span>Go to Your Dashboard</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
 
-            <Link
-              to="/dashboard"
-              onClick={handleDemoDashboard}
-              className="btn-nectar btn-nectar-secondary text-base py-3.5 px-8 w-full sm:w-auto hover:border-nectar-emerald/30"
-            >
-              <span>Explore Demo Dashboard</span>
-            </Link>
+                <Link
+                  to="/expenses"
+                  className="btn-nectar btn-nectar-secondary text-base py-3.5 px-8 w-full sm:w-auto hover:border-nectar-emerald/30 inline-flex items-center justify-center gap-2"
+                >
+                  <Receipt className="w-4 h-4 text-nectar-emerald" />
+                  <span>Manage Expenses</span>
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link
+                  to="/signup"
+                  className="btn-nectar btn-nectar-primary btn-shine text-base py-3.5 px-8 shadow-nectar hover:shadow-nectar-float w-full sm:w-auto"
+                >
+                  <span>Get Started Free</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+
+                <Link
+                  to="/login"
+                  className="btn-nectar btn-nectar-secondary text-base py-3.5 px-8 w-full sm:w-auto hover:border-nectar-emerald/30"
+                >
+                  <span>Log in to Account</span>
+                </Link>
+              </>
+            )}
           </div>
         </div>
 
@@ -658,13 +704,24 @@ export default function Home() {
           </p>
 
           <div className="relative z-10 pt-2">
-            <Link
-              to="/signup"
-              className="btn-shine inline-flex items-center gap-2 px-8 py-4 rounded-full bg-nectar-mint text-nectar-forest font-bold text-sm hover:bg-emerald-200 transition-transform active:scale-95 shadow-lg"
-            >
-              <span>Create Free Account</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
+            {isAuthenticated ? (
+              <Link
+                to="/dashboard"
+                className="btn-shine inline-flex items-center gap-2 px-8 py-4 rounded-full bg-nectar-mint text-nectar-forest font-bold text-sm hover:bg-emerald-200 transition-transform active:scale-95 shadow-lg"
+              >
+                <LayoutDashboard className="w-4 h-4" />
+                <span>Go to Your Dashboard</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            ) : (
+              <Link
+                to="/signup"
+                className="btn-shine inline-flex items-center gap-2 px-8 py-4 rounded-full bg-nectar-mint text-nectar-forest font-bold text-sm hover:bg-emerald-200 transition-transform active:scale-95 shadow-lg"
+              >
+                <span>Create Free Account</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            )}
           </div>
         </div>
       </section>

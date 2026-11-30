@@ -9,7 +9,10 @@ import {
   ArrowDownRight,
   Send,
   Zap,
-  Sparkles
+  Sparkles,
+  Utensils,
+  Car,
+  Check
 } from 'lucide-react';
 import { useFinancialInsights } from '../hooks/useFinancialInsights';
 import { addExpense } from '../redux/slices/expenseSlice';
@@ -41,6 +44,61 @@ export default function Dashboard() {
 
   const [quickInput, setQuickInput] = useState('');
   const [quickInputError, setQuickInputError] = useState('');
+  const [successToast, setSuccessToast] = useState('');
+
+  const sampleExpenses = [
+    {
+      id: 'sample-1',
+      title: 'Dinner at Social',
+      category: 'Food and dining',
+      time: 'Just now',
+      amount: 450,
+      icon: Utensils,
+      prompt: '₹450 dinner at Social',
+      type: 'wants'
+    },
+    {
+      id: 'sample-2',
+      title: 'Uber',
+      category: 'Transport',
+      time: '2h ago',
+      amount: 280,
+      icon: Car,
+      prompt: 'Uber ₹280',
+      type: 'needs'
+    },
+    {
+      id: 'sample-3',
+      title: 'Electricity',
+      category: 'Bills',
+      time: 'Yesterday',
+      amount: 650,
+      icon: Zap,
+      prompt: '₹650 electricity',
+      type: 'needs'
+    }
+  ];
+
+  const handleCardClick = (sample) => {
+    setQuickInput(sample.prompt);
+    setQuickInputError('');
+
+    dispatch(addExpense({
+      id: `tx-${Date.now()}`,
+      title: sample.title,
+      amount: sample.amount,
+      category: sample.category === 'Food and dining' ? 'Dining' : sample.category === 'Bills' ? 'Utilities' : 'Transport',
+      type: sample.type,
+      paymentMethod: 'UPI / GPay',
+      date: getTodayLocalDate(),
+      notes: 'Quick AI Parsed'
+    }));
+
+    setSuccessToast(`Added "${sample.title}" (${formatCurrency(sample.amount)}) to expenses!`);
+    setTimeout(() => {
+      setSuccessToast('');
+    }, 3000);
+  };
 
   const handleQuickAdd = (e) => {
     e.preventDefault();
@@ -60,6 +118,11 @@ export default function Dashboard() {
       notes: 'Quick AI Parsed'
     }));
 
+    setSuccessToast(`Added "${parsedExpense.title}" (${formatCurrency(parsedExpense.amount)}) to expenses!`);
+    setTimeout(() => {
+      setSuccessToast('');
+    }, 3000);
+
     setQuickInput('');
     setQuickInputError('');
   };
@@ -67,21 +130,21 @@ export default function Dashboard() {
   return (
     <div className="space-y-8 animate-fadeIn">
       {/* Hero Welcome & Quick Smart Entry */}
-      <div className="bg-gradient-to-r from-nectar-forest via-nectar-emerald to-emerald-950 text-white rounded-3xl p-6 sm:p-8 shadow-nectar-float relative overflow-hidden">
-        <div className="relative z-10 max-w-2xl">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md text-nectar-mint text-xs font-semibold mb-3">
+      <div className="bg-gradient-to-br from-[#064e2e] via-[#0b683e] to-[#043620] text-white rounded-3xl p-6 sm:p-9 lg:px-10 lg:py-9 shadow-nectar-float relative overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-center gap-8">
+        <div className="relative z-10 lg:col-span-7 max-w-xl">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md text-nectar-mint text-xs font-semibold mb-3 border border-white/10">
             <Sparkles className="w-3.5 h-3.5" />
             <span>AI Natural Language Parser</span>
           </div>
 
-          <h2 className="text-2xl sm:text-3xl font-serif font-medium tracking-tight mb-2">
+          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-serif font-medium tracking-tight mb-2.5 leading-tight">
             Turn everyday spending into clarity.
           </h2>
-          <p className="text-sm text-gray-200 mb-6">
+          <p className="text-sm text-emerald-100/90 mb-6 leading-relaxed">
             Type anything into the smart input bar e.g. <span className="text-nectar-mint font-semibold">"₹450 dinner at Social"</span> or <span className="text-nectar-mint font-semibold">"Uber ₹280"</span>.
           </p>
 
-          <form onSubmit={handleQuickAdd} className="flex items-center gap-2 bg-white rounded-full p-1.5 pl-5 shadow-lg max-w-lg text-gray-800">
+          <form onSubmit={handleQuickAdd} className="flex items-center gap-2 bg-white rounded-full p-1.5 pl-5 shadow-xl max-w-lg text-gray-800">
             <input
               type="text"
               value={quickInput}
@@ -94,21 +157,74 @@ export default function Dashboard() {
             />
             <button
               type="submit"
-              className="p-2.5 rounded-full bg-nectar-forest hover:bg-nectar-emerald text-white transition-transform active:scale-95"
+              className="p-2.5 rounded-full bg-nectar-forest hover:bg-nectar-emerald text-white transition-transform active:scale-95 flex-shrink-0"
               title="Quick Add Expense"
             >
               <Send className="w-4 h-4" />
             </button>
           </form>
+
           {quickInputError && (
             <p role="alert" className="mt-2 text-xs font-medium text-red-200">
               {quickInputError}
             </p>
           )}
+
+          {successToast && (
+            <div className="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/25 border border-emerald-400/30 text-emerald-100 text-xs font-semibold animate-fadeIn">
+              <Check className="w-3.5 h-3.5 text-nectar-mint" />
+              <span>{successToast}</span>
+            </div>
+          )}
         </div>
 
-        {/* Decorative backdrop glow */}
-        <div className="absolute -right-10 -bottom-10 w-64 h-64 bg-nectar-mint/20 rounded-full blur-3xl pointer-events-none" />
+        {/* Right Stacked Preview / Quick-Log Cards */}
+        <div className="relative z-10 lg:col-span-5 flex flex-col items-center lg:items-end justify-center w-full py-1">
+          {/* Subtle circular backdrop behind cards */}
+          <div className="hidden lg:block absolute right-2 top-1/2 -translate-y-1/2 w-72 h-72 rounded-full bg-white/[0.06] pointer-events-none" />
+
+          <div className="relative flex flex-col items-center lg:items-end w-full max-w-[350px] gap-2.5 lg:gap-0">
+            {sampleExpenses.map((sample, idx) => {
+              const Icon = sample.icon;
+              const layerStyles = [
+                'bg-white z-30 lg:-rotate-[1.5deg] lg:-translate-x-4 shadow-2xl',
+                'bg-[#ecf7f1]/95 backdrop-blur-md z-20 lg:rotate-[1deg] lg:translate-x-1 lg:-mt-2.5 shadow-xl',
+                'bg-[#d3eee0]/90 backdrop-blur-md z-10 lg:-rotate-[1deg] lg:-translate-x-2 lg:-mt-2.5 shadow-lg'
+              ][idx];
+
+              return (
+                <div
+                  key={sample.id}
+                  onClick={() => handleCardClick(sample)}
+                  className={`group cursor-pointer text-gray-900 rounded-2xl px-4 py-3 flex items-center justify-between gap-4 w-full ${layerStyles} hover:z-40 hover:rotate-0 hover:bg-white hover:scale-[1.03] hover:shadow-2xl active:scale-95 transition-all duration-200 select-none border border-white/60`}
+                  title="Click to automatically add this expense"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-10 h-10 rounded-xl bg-emerald-100/90 flex items-center justify-center text-emerald-800 flex-shrink-0 group-hover:bg-emerald-200 transition-colors">
+                      <Icon className="w-5 h-5 stroke-[2.1]" />
+                    </div>
+                    <div className="min-w-0">
+                      <h4 className="text-xs sm:text-sm font-bold text-gray-900 truncate group-hover:text-nectar-forest transition-colors">
+                        {sample.title}
+                      </h4>
+                      <p className="text-[11px] text-gray-500 font-medium truncate">
+                        {sample.category} &bull; {sample.time}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="text-right flex-shrink-0">
+                    <span className="text-sm sm:text-base font-bold font-mono text-gray-900">
+                      ₹{sample.amount}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Decorative ambient glow */}
+        <div className="absolute -right-12 -bottom-12 w-72 h-72 bg-nectar-mint/15 rounded-full blur-3xl pointer-events-none" />
       </div>
 
       {/* KPI Stats Grid */}

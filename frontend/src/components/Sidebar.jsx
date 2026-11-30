@@ -9,7 +9,8 @@ import {
   LogOut, 
   Leaf, 
   ShieldCheck, 
-  X 
+  X,
+  User
 } from 'lucide-react';
 import { logout } from '../redux/slices/authSlice';
 
@@ -103,17 +104,19 @@ export default function Sidebar({ isOpen, onClose }) {
         {/* User Card & Logout Footer */}
         <div className="p-4 border-t border-nectar-forest/10 dark:border-nectar-darkBorder">
           <div className="flex items-center gap-3 p-2.5 rounded-xl bg-nectar-canvas dark:bg-nectar-darkBg border border-nectar-forest/10 dark:border-nectar-darkBorder mb-3">
-            <img 
-              src={user?.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80'} 
-              alt={user?.name || 'User'} 
-              className="w-9 h-9 rounded-full object-cover ring-2 ring-nectar-emerald/20"
-            />
+            <div className="w-9 h-9 rounded-full bg-gradient-to-br from-nectar-emerald to-nectar-forest text-white flex items-center justify-center font-bold text-xs ring-2 ring-nectar-emerald/20 flex-shrink-0 select-none shadow-sm">
+              {user?.name ? (
+                user.name.split(' ').filter(Boolean).map(n => n[0]).slice(0, 2).join('').toUpperCase()
+              ) : (
+                <User className="w-4 h-4 text-nectar-mint" />
+              )}
+            </div>
             <div className="min-w-0 flex-1">
               <p className="text-xs font-bold text-nectar-forest dark:text-nectar-mint truncate">
-                {user?.name || 'Alex Morgan'}
+                {user?.name || 'Member'}
               </p>
               <p className="text-[11px] text-gray-500 dark:text-gray-400 truncate">
-                {user?.email || 'alex@nectar.com'}
+                {user?.email || 'user@nectar.com'}
               </p>
             </div>
             <ShieldCheck className="w-4 h-4 text-nectar-emerald flex-shrink-0" />

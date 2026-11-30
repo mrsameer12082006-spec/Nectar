@@ -89,8 +89,7 @@ export default function Signup() {
     const newUser = {
       id: `usr_${Date.now()}`,
       name: name.trim(),
-      email: email.trim(),
-      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80'
+      email: email.trim()
     };
 
     // If income provided, pre-configure budget

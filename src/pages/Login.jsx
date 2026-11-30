@@ -56,8 +56,7 @@ export default function Login() {
     const user = {
       id: `usr_${Date.now()}`,
       name: email.split('@')[0].replace('.', ' ') || 'User',
-      email: email,
-      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80'
+      email: email
     };
     dispatch(loginSuccess(user));
     navigate('/dashboard');

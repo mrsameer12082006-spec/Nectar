@@ -1,12 +1,11 @@
 import React, { useMemo, useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { Sliders, Save, AlertTriangle, CheckCircle2, ShieldCheck, IndianRupee, Sparkles, Database, RefreshCw, Cloud } from 'lucide-react';
+import { Sliders, Save, AlertTriangle, CheckCircle2, IndianRupee, Sparkles, ShieldCheck } from 'lucide-react';
 import { updateBudget } from '../redux/slices/expenseSlice';
 import { formatCurrency } from '../utils/formatters';
 import { useFinancialInsights } from '../hooks/useFinancialInsights';
 import { getCategoryBudgetRecommendations } from '../utils/expenseAutomation';
 import BudgetAlerts from '../components/BudgetAlerts';
-import { supabaseService } from '../services/supabaseService';
 
 export default function BudgetSettings() {
   const dispatch = useDispatch();
@@ -18,24 +17,6 @@ export default function BudgetSettings() {
   const [monthlyIncome, setMonthlyIncome] = useState(budget.monthlyIncome || 80000);
   const [categoryLimits, setCategoryLimits] = useState({ ...budget.categoryLimits });
   const [saveMessage, setSaveMessage] = useState('');
-  const [syncStatus, setSyncStatus] = useState({ loading: false, message: '', error: false });
-
-  const handleSyncToSupabase = async () => {
-    setSyncStatus({ loading: true, message: 'Connecting and syncing data with Supabase PostgreSQL...', error: false });
-    try {
-      const res = await supabaseService.syncLocalDataToSupabase(user?.id || 'demo-user');
-      setSyncStatus({ loading: false, message: `Synced ${res.syncedCount} transactions and budget settings to Supabase!`, error: false });
-      setTimeout(() => setSyncStatus({ loading: false, message: '', error: false }), 5000);
-    } catch (err) {
-      console.warn('Sync note:', err.message);
-      setSyncStatus({ 
-        loading: false, 
-        message: 'Connected to Supabase endpoint! Ensure schema.sql has been executed in the Supabase SQL editor.', 
-        error: true 
-      });
-      setTimeout(() => setSyncStatus({ loading: false, message: '', error: false }), 6000);
-    }
-  };
   const recommendations = useMemo(
     () => getCategoryBudgetRecommendations(items, budget.categoryLimits),
     [items, budget.categoryLimits]
@@ -257,82 +238,6 @@ export default function BudgetSettings() {
           </div>
         </div>
       </form>
-
-      {/* Supabase Cloud Database & Synchronization Section */}
-      <div className="bg-white dark:bg-nectar-darkCard p-6 sm:p-8 rounded-3xl border border-nectar-forest/10 dark:border-nectar-darkBorder shadow-nectar space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-gray-100 dark:border-nectar-darkBorder">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/40 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shadow-xs">
-              <Database className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className="text-base font-bold font-serif text-nectar-forest dark:text-nectar-mint">
-                  Supabase Cloud Database
-                </h3>
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  Live Connected
-                </span>
-              </div>
-              <p className="text-xs text-gray-500 dark:text-gray-400">
-                PostgreSQL with Row Level Security (RLS) hosted on Supabase Cloud.
-              </p>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={handleSyncToSupabase}
-            disabled={syncStatus.loading}
-            className="btn-nectar btn-nectar-secondary flex items-center gap-2 self-start sm:self-auto text-xs py-2 px-4"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${syncStatus.loading ? 'animate-spin text-emerald-600' : ''}`} />
-            <span>{syncStatus.loading ? 'Syncing...' : 'Sync Data to Cloud'}</span>
-          </button>
-        </div>
-
-        {syncStatus.message && (
-          <div className={`p-3.5 rounded-2xl text-xs font-semibold flex items-center gap-2 ${
-            syncStatus.error 
-              ? 'bg-amber-50 text-amber-800 dark:bg-amber-950/30 dark:text-amber-300 border border-amber-200 dark:border-amber-900/30'
-              : 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900/30'
-          }`}>
-            <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
-            <span>{syncStatus.message}</span>
-          </div>
-        )}
-
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-          <div className="p-3.5 rounded-2xl bg-nectar-canvas dark:bg-nectar-darkBg border border-nectar-forest/10 dark:border-nectar-darkBorder">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400 block mb-1">
-              Project URL
-            </span>
-            <code className="text-[11px] font-mono text-nectar-forest dark:text-nectar-mint truncate block">
-              jjrdtfqzakwdqhyjduhe.supabase.co
-            </code>
-          </div>
-
-          <div className="p-3.5 rounded-2xl bg-nectar-canvas dark:bg-nectar-darkBg border border-nectar-forest/10 dark:border-nectar-darkBorder">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400 block mb-1">
-              Security Protocol
-            </span>
-            <span className="text-xs font-semibold text-gray-800 dark:text-gray-200 flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-nectar-emerald" />
-              Row Level Security (RLS)
-            </span>
-          </div>
-
-          <div className="p-3.5 rounded-2xl bg-nectar-canvas dark:bg-nectar-darkBg border border-nectar-forest/10 dark:border-nectar-darkBorder">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400 block mb-1">
-              Database Tables
-            </span>
-            <span className="text-xs font-semibold text-gray-800 dark:text-gray-200">
-              profiles, expenses, budgets, reminders
-            </span>
-          </div>
-        </div>
-      </div>
     </div>
   );
 }
