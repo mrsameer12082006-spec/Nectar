@@ -116,8 +116,17 @@ const requireAuth = (req, res, next) => {
 };
 
 // =====================================================================
-// 3. HEALTH CHECK
+// 3. ROOT & HEALTH CHECK
 // =====================================================================
+app.get('/', (req, res) => {
+  res.json({
+    status: 'online',
+    project: 'Nectar Smart Finance API',
+    healthCheck: '/api/health',
+    version: '1.0.0'
+  });
+});
+
 app.get('/api/health', (req, res) => {
   res.json({
     status: 'online',

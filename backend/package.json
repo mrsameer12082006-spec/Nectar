@@ -4,6 +4,9 @@
   "description": "Clean Node.js & Express REST API for Nectar Smart Finance",
   "type": "module",
   "main": "server.js",
+  "engines": {
+    "node": ">=18.0.0"
+  },
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js"
