@@ -1,0 +1,66 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Diagnostic & Coverage
+coverage/
+*.lcov
+.nyc_output
+
+# Dependencies
+node_modules/
+jspm_packages/
+web_modules/
+
+# Production Build Outputs
+dist/
+dist-ssr/
+build/
+out/
+
+# Environment Variables & Local Secrets
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Editor & IDE Settings
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+*.swp
+
+# OS Generated Files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+[Dd]esktop.ini
+
+# Caches & Temporary Files
+.eslintcache
+*.tsbuildinfo
+.turbo/
+.cache/
+
+# Database Files
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+server/data/

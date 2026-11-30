@@ -1,0 +1,170 @@
+{
+  "info": {
+    "name": "Nectar Smart Finance REST API",
+    "_postman_id": "nectar-smart-finance-api-v1",
+    "description": "Comprehensive API collection for Nectar Smart Finance backend engine.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api", "type": "string" },
+    { "key": "authToken", "value": "", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health",
+        "description": "System health and uptime check."
+      }
+    },
+    {
+      "name": "Auth - Demo Login",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/demo",
+        "description": "Instantly signs in as demo user Alex Morgan."
+      }
+    },
+    {
+      "name": "Auth - Register",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Sarah Connor\",\n  \"email\": \"sarah@nectar.com\",\n  \"password\": \"password123\",\n  \"income\": 85000\n}"
+        },
+        "url": "{{baseUrl}}/auth/register"
+      }
+    },
+    {
+      "name": "Auth - Login",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"alex@nectar.com\",\n  \"password\": \"mindful123\"\n}"
+        },
+        "url": "{{baseUrl}}/auth/login"
+      }
+    },
+    {
+      "name": "Auth - Get Current User",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{authToken}}" }],
+        "url": "{{baseUrl}}/auth/me"
+      }
+    },
+    {
+      "name": "Expenses - List All",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{authToken}}" }],
+        "url": {
+          "raw": "{{baseUrl}}/expenses?page=1&pageSize=10",
+          "query": [
+            { "key": "page", "value": "1" },
+            { "key": "pageSize", "value": "10" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Expenses - Create Expense",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{authToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Organic Blueberries & Kale\",\n  \"amount\": 650,\n  \"category\": \"Groceries\",\n  \"type\": \"needs\",\n  \"paymentMethod\": \"UPI / GPay\",\n  \"date\": \"2026-11-30\",\n  \"notes\": \"Farmer market run\"\n}"
+        },
+        "url": "{{baseUrl}}/expenses"
+      }
+    },
+    {
+      "name": "Expenses - Quick Add (NLP)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{authToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"₹450 dinner with team\"\n}"
+        },
+        "url": "{{baseUrl}}/expenses/quick-add"
+      }
+    },
+    {
+      "name": "Expenses - Export CSV",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{authToken}}" }],
+        "url": "{{baseUrl}}/expenses/export/csv"
+      }
+    },
+    {
+      "name": "Budget - Get Settings",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{authToken}}" }],
+        "url": "{{baseUrl}}/budget"
+      }
+    },
+    {
+      "name": "Budget - Recommendations",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{authToken}}" }],
+        "url": "{{baseUrl}}/budget/recommendations"
+      }
+    },
+    {
+      "name": "Analytics - Executive Summary",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{authToken}}" }],
+        "url": "{{baseUrl}}/analytics/summary"
+      }
+    },
+    {
+      "name": "Analytics - Category Distribution",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{authToken}}" }],
+        "url": "{{baseUrl}}/analytics/category-distribution"
+      }
+    },
+    {
+      "name": "Analytics - Daily Trend",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{authToken}}" }],
+        "url": "{{baseUrl}}/analytics/daily-trend"
+      }
+    },
+    {
+      "name": "Recurring - Detect Patterns",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{authToken}}" }],
+        "url": "{{baseUrl}}/recurring/detect"
+      }
+    },
+    {
+      "name": "Recurring - Get Reminders",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{authToken}}" }],
+        "url": "{{baseUrl}}/recurring/reminders"
+      }
+    }
+  ]
+}
