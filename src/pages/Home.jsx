@@ -206,7 +206,7 @@ export default function Home() {
         }`}
       >
         <header 
-          className={`pointer-events-auto transition-all duration-300 ease-out flex items-center justify-between ${
+          className={`relative pointer-events-auto transition-all duration-300 ease-out flex items-center justify-between ${
             isScrolled
               ? 'w-full max-w-5xl glass-nectar-pill rounded-full px-5 py-2.5'
               : 'w-full max-w-full glass-nectar-full rounded-none px-6 lg:px-12 py-3.5'
@@ -214,7 +214,7 @@ export default function Home() {
         >
           
           {/* Brand */}
-          <Link to="/" className="flex items-center gap-2.5 group">
+          <Link to="/" className="flex items-center gap-2.5 group relative z-10">
             <div className="w-8 h-8 rounded-full bg-gradient-to-br from-nectar-emerald to-nectar-forest flex items-center justify-center text-white shadow-sm transition-transform duration-300 group-hover:scale-105">
               <Leaf className="w-4 h-4 text-nectar-mint" />
             </div>
@@ -223,7 +223,7 @@ export default function Home() {
             </span>
           </Link>
 
-          {/* Nav Links with sliding indicator pill */}
+          {/* Nav Links with sliding indicator pill - Perfectly Dead-Centered */}
           <nav
             onMouseLeave={() => {
               setHoveredSection(null);
@@ -231,7 +231,7 @@ export default function Home() {
                 moveTo(activeSection);
               }
             }}
-            className="hidden md:flex items-center"
+            className="hidden md:flex items-center absolute left-1/2 -translate-x-1/2 z-20 pointer-events-auto"
             aria-label="Main Navigation"
           >
             <div
@@ -276,7 +276,7 @@ export default function Home() {
           </nav>
 
           {/* Right Actions */}
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2.5 relative z-10">
             <button
               onClick={() => dispatch(toggleTheme())}
               className="p-2 rounded-full text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-nectar-darkBg transition-colors"
@@ -289,17 +289,7 @@ export default function Home() {
               <div className="flex items-center gap-2">
                 <Link
                   to="/dashboard"
-                  className="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-nectar-wasabi/60 dark:bg-nectar-forest/30 border border-nectar-forest/15 dark:border-nectar-darkBorder text-xs font-semibold text-nectar-forest dark:text-nectar-mint hover:bg-nectar-wasabi transition-colors"
-                >
-                  <span className="w-5 h-5 rounded-full bg-gradient-to-br from-nectar-emerald to-nectar-forest text-white flex items-center justify-center text-[10px] font-bold">
-                    {user?.name ? user.name[0].toUpperCase() : <User className="w-3 h-3 text-nectar-mint" />}
-                  </span>
-                  <span className="truncate max-w-[100px]">{user?.name?.split(' ')[0] || 'Member'}</span>
-                </Link>
-
-                <Link
-                  to="/dashboard"
-                  className="btn-nectar btn-nectar-primary btn-shine text-xs py-2 px-3.5 shadow-sm inline-flex items-center gap-1.5"
+                  className="btn-nectar btn-nectar-primary btn-shine text-xs py-2 px-4 shadow-sm inline-flex items-center gap-1.5"
                 >
                   <LayoutDashboard className="w-3.5 h-3.5" />
                   <span>Dashboard</span>
